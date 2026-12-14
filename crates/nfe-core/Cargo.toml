@@ -8,7 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
-quick-xml = "0.37"
+quick-xml = "0.42"
 rust_decimal = "1"
 serde = { version = "1", features = ["derive"] }
 

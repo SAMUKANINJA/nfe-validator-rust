@@ -1750,9 +1750,9 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nfe-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
- "quick-xml 0.37.5",
+ "quick-xml",
  "rust_decimal",
  "serde",
  "serde_json",
@@ -1760,7 +1760,7 @@ dependencies = [
 
 [[package]]
 name = "nfe-lens"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nfe-core",
  "serde",
@@ -2144,7 +2144,7 @@ checksum = "cb7a42747bbcc4374e6922a15040dccacf720e4ce48a77e668f7116b9aa19a0a"
 dependencies = [
  "base64 0.23.1",
  "indexmap",
- "quick-xml 0.42.0",
+ "quick-xml",
  "serde",
  "time",
 ]
@@ -2208,15 +2208,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "quick-xml"
-version = "0.37.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "331e97a1af0bf59823e6eadffe373d7b27f485be8748f71471c662c1f269b7fb"
-dependencies = [
- "memchr",
 ]
 
 [[package]]

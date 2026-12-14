@@ -5,7 +5,7 @@
 //! and size and depth are capped.
 
 use quick_xml::events::Event;
-use quick_xml::Reader;
+use quick_xml::{Reader, XmlVersion};
 
 pub const MAX_BYTES: usize = 5 * 1024 * 1024;
 const MAX_DEPTH: usize = 64;
@@ -28,11 +28,29 @@ pub enum XmlError {
     Empty,
 }
 
-fn local(name: &[u8]) -> String {
-    let s = String::from_utf8_lossy(name);
-    match s.rsplit_once(':') {
+fn local(name: &str) -> String {
+    match name.rsplit_once(':') {
         Some((_, l)) => l.to_string(),
-        None => s.into_owned(),
+        None => name.to_string(),
+    }
+}
+
+/// Resolves `&name;` and `&#N;` references. Only the five XML built-in entities
+/// exist here, because DTDs (where custom entities would be declared) are refused.
+fn resolve_ref(r: &quick_xml::events::BytesRef) -> Result<char, XmlError> {
+    if r.is_char_ref() {
+        return r
+            .resolve_char_ref()
+            .map_err(|e| XmlError::Malformed(e.to_string()))?
+            .ok_or_else(|| XmlError::Malformed("invalid character reference".into()));
+    }
+    match r.xml10_content().as_ref() {
+        "lt" => Ok('<'),
+        "gt" => Ok('>'),
+        "amp" => Ok('&'),
+        "apos" => Ok('\''),
+        "quot" => Ok('"'),
+        other => Err(XmlError::Malformed(format!("unknown entity &{other};"))),
     }
 }
 
@@ -41,7 +59,8 @@ pub fn parse(xml: &str) -> Result<Node, XmlError> {
         return Err(XmlError::TooLarge);
     }
     let mut reader = Reader::from_str(xml.trim_start_matches('\u{feff}'));
-    reader.config_mut().trim_text(true);
+    // Text is trimmed per element when it closes: trimming each text event would
+    // drop the spaces around entity references such as `A &amp; B`.
 
     let mut stack: Vec<Node> = Vec::new();
     let mut root: Option<Node> = None;
@@ -52,7 +71,7 @@ pub fn parse(xml: &str) -> Result<Node, XmlError> {
         for a in e.attributes() {
             let a = a.map_err(|err| XmlError::Malformed(err.to_string()))?;
             let value = a
-                .unescape_value()
+                .normalized_value(XmlVersion::Implicit1_0)
                 .map_err(|err| XmlError::Malformed(err.to_string()))?
                 .into_owned();
             attrs.push((local(a.key.as_ref()), value));
@@ -91,9 +110,13 @@ pub fn parse(xml: &str) -> Result<Node, XmlError> {
                 }
             }
             Ok(Event::End(_)) => {
-                let node = stack
+                let mut node = stack
                     .pop()
                     .ok_or_else(|| XmlError::Malformed("unexpected closing tag".into()))?;
+                let trimmed = node.text.trim();
+                if trimmed.len() != node.text.len() {
+                    node.text = trimmed.to_string();
+                }
                 match stack.last_mut() {
                     Some(parent) => parent.children.push(node),
                     None if root.is_none() => root = Some(node),
@@ -102,15 +125,18 @@ pub fn parse(xml: &str) -> Result<Node, XmlError> {
             }
             Ok(Event::Text(t)) => {
                 if let Some(top) = stack.last_mut() {
-                    let text = t
-                        .unescape()
-                        .map_err(|e| XmlError::Malformed(e.to_string()))?;
-                    top.text.push_str(&text);
+                    top.text.push_str(&t.xml10_content());
+                }
+            }
+            Ok(Event::GeneralRef(r)) => {
+                let c = resolve_ref(&r)?;
+                if let Some(top) = stack.last_mut() {
+                    top.text.push(c);
                 }
             }
             Ok(Event::CData(t)) => {
                 if let Some(top) = stack.last_mut() {
-                    top.text.push_str(&String::from_utf8_lossy(&t));
+                    top.text.push_str(&t.xml10_content());
                 }
             }
             Ok(_) => {} // declaration, comments, processing instructions
@@ -169,6 +195,19 @@ impl Node {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resolves_entities_and_keeps_inner_spaces() {
+        let root = parse(r#"<a><xNome> Comercio &amp; Cia &#76;tda </xNome><b c="x &lt; y"/></a>"#)
+            .unwrap();
+        assert_eq!(root.text_at(&["xNome"]), Some("Comercio & Cia Ltda"));
+        assert_eq!(root.child("b").unwrap().attr("c"), Some("x < y"));
+    }
+
+    #[test]
+    fn refuses_unknown_entities() {
+        assert!(matches!(parse("<a>&foo;</a>"), Err(XmlError::Malformed(_))));
+    }
 
     #[test]
     fn builds_tree_without_namespaces() {
