@@ -20,12 +20,10 @@ jobs:
           - name: Windows (x64)
             platform: windows-latest
             args: ""
-          - name: macOS (Apple Silicon)
+          # One universal build runs natively on Apple Silicon and Intel Macs.
+          - name: macOS (universal)
             platform: macos-latest
-            args: --target aarch64-apple-darwin
-          - name: macOS (Intel)
-            platform: macos-latest
-            args: --target x86_64-apple-darwin
+            args: --target universal-apple-darwin
           - name: Linux (x64)
             platform: ubuntu-22.04
             args: ""

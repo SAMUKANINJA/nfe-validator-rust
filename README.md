@@ -34,8 +34,7 @@ Get the latest version from **[Releases](https://github.com/SAMUKANINJA/nfe-vali
 | System | File |
 |---|---|
 | Windows 10/11 | `NF-e.Lens_x.y.z_x64-setup.exe` or `.msi` |
-| macOS (Apple Silicon) | `NF-e.Lens_x.y.z_aarch64.dmg` |
-| macOS (Intel) | `NF-e.Lens_x.y.z_x64.dmg` |
+| macOS (Apple Silicon and Intel) | `NF-e.Lens_x.y.z_universal.dmg` |
 | Linux | `.AppImage`, `.deb` or `.rpm` |
 
 The installers are built by GitHub Actions from this code and are **not code-signed** (a certificate costs money), so the system warns you the first time:
@@ -122,8 +121,7 @@ Pegue a versão mais nova em **[Releases](https://github.com/SAMUKANINJA/nfe-val
 | Sistema | Arquivo |
 |---|---|
 | Windows 10/11 | `NF-e.Lens_x.y.z_x64-setup.exe` ou `.msi` |
-| macOS (Apple Silicon) | `NF-e.Lens_x.y.z_aarch64.dmg` |
-| macOS (Intel) | `NF-e.Lens_x.y.z_x64.dmg` |
+| macOS (Apple Silicon e Intel) | `NF-e.Lens_x.y.z_universal.dmg` |
 | Linux | `.AppImage`, `.deb` ou `.rpm` |
 
 Os instaladores são gerados pelo GitHub Actions a partir deste código e **não têm assinatura digital** (o certificado é pago), então o sistema avisa na primeira vez:
@@ -199,8 +197,7 @@ Descarga la última versión en **[Releases](https://github.com/SAMUKANINJA/nfe-
 | Sistema | Archivo |
 |---|---|
 | Windows 10/11 | `NF-e.Lens_x.y.z_x64-setup.exe` o `.msi` |
-| macOS (Apple Silicon) | `NF-e.Lens_x.y.z_aarch64.dmg` |
-| macOS (Intel) | `NF-e.Lens_x.y.z_x64.dmg` |
+| macOS (Apple Silicon y Intel) | `NF-e.Lens_x.y.z_universal.dmg` |
 | Linux | `.AppImage`, `.deb` o `.rpm` |
 
 Los instaladores los genera GitHub Actions a partir de este código y **no están firmados** (el certificado es de pago), así que el sistema avisa la primera vez:
