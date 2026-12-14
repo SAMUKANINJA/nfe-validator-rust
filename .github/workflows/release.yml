@@ -1,0 +1,72 @@
+name: Release installers
+
+# Builds the Windows, macOS and Linux installers and attaches them to a GitHub Release.
+# Run it from the Actions tab ("Run workflow") or by pushing a tag such as v0.1.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (x64)
+            platform: windows-latest
+            args: ""
+          - name: macOS (Apple Silicon)
+            platform: macos-latest
+            args: --target aarch64-apple-darwin
+          - name: macOS (Intel)
+            platform: macos-latest
+            args: --target x86_64-apple-darwin
+          - name: Linux (x64)
+            platform: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libraries (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: NF-e Lens v__VERSION__
+          releaseBody: |
+            Installers for Windows, macOS and Linux. The app checks NF-e / NFC-e XML files offline.
+            The installers are not code-signed, so Windows and macOS show a warning the first time. See the README for how to open them.
+
+            Instaladores para Windows, macOS e Linux. O app confere XMLs de NF-e / NFC-e sem internet.
+            Os instaladores não têm assinatura digital, então Windows e macOS mostram um aviso na primeira vez. O README explica como abrir.
+
+            Instaladores para Windows, macOS y Linux. La app revisa XML de NF-e / NFC-e sin conexión.
+            Los instaladores no están firmados, por eso Windows y macOS muestran un aviso la primera vez. El README explica cómo abrirlos.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
