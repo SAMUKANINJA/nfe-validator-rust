@@ -1,0 +1,10 @@
+[workspace]
+members = ["crates/nfe-core", "src-tauri"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Samuel Vieira"]
+repository = "https://github.com/SAMUKANINJA/nfe-validator-rust"
