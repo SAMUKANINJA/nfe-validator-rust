@@ -1,0 +1,16 @@
+[package]
+name = "nfe-core"
+description = "Offline checks for Brazilian NF-e/NFC-e XML: access key, CNPJ/CPF and totals."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+quick-xml = "0.37"
+rust_decimal = "1"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
